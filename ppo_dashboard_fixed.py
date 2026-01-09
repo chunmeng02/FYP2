@@ -539,9 +539,64 @@ HTML_TEMPLATE = """
             window.location.href = `/export_csv/${sessionId}`;
         });
 
-        // Export charts
-        document.getElementById('exportCharts').addEventListener('click', () => {
-            alert('Chart export: In a full implementation, this would capture all charts as images.');
+       // Export charts
+        document.getElementById('exportCharts').addEventListener('click', async () => {
+            try {
+                // Create a zip-like download by combining all charts
+                const chartIds = ['rewardChart', 'lossChart', 'revenueChart', 'priceChart'];
+                const chartNames = ['Reward_Progression', 'Loss_Curves', 'Revenue_Comparison', 'Price_Adjustments'];
+                
+                for (let i = 0; i < chartIds.length; i++) {
+                    const canvas = document.getElementById(chartIds[i]);
+                    if (canvas) {
+                        // Convert canvas to blob
+                        canvas.toBlob((blob) => {
+                            // Create download link
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = `PPO_${chartNames[i]}_${sessionId}.png`;
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            URL.revokeObjectURL(url);
+                        });
+                        
+                        // Add small delay between downloads
+                        await new Promise(resolve => setTimeout(resolve, 500));
+                    }
+                }
+                
+                // Export comparison charts if visible
+                if (!document.getElementById('comparisonSection').classList.contains('hidden')) {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    const comparisonIds = ['comparisonRevenueChart', 'comparisonImprovementChart'];
+                    const comparisonNames = ['Comparison_Revenue', 'Comparison_Improvement'];
+                    
+                    for (let i = 0; i < comparisonIds.length; i++) {
+                        const canvas = document.getElementById(comparisonIds[i]);
+                        if (canvas) {
+                            canvas.toBlob((blob) => {
+                                const url = URL.createObjectURL(blob);
+                                const link = document.createElement('a');
+                                link.href = url;
+                                link.download = `PPO_${comparisonNames[i]}_${sessionId}.png`;
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                                URL.revokeObjectURL(url);
+                            });
+                            
+                            await new Promise(resolve => setTimeout(resolve, 500));
+                        }
+                    }
+                }
+                
+                alert('✓ Charts exported successfully! Check your downloads folder.');
+            } catch (error) {
+                console.error('Error exporting charts:', error);
+                alert('Error exporting charts. Please try again.');
+            }
         });
 
         document.getElementById('uploadAnother').addEventListener('click', () => {
